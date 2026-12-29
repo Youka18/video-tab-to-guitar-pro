@@ -1,0 +1,6 @@
+yt-dlp>=2026.1.1
+certifi>=2024.0.0
+pillow>=10.0.0
+numpy>=1.26.0
+scipy>=1.12.0
+pyguitarpro>=0.9.3
