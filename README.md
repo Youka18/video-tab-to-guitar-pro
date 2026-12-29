@@ -16,7 +16,10 @@
 
 这个 Agent Skill 把整个流程自动化：
 1. **自动下载视频 & 提取原曲音频**（320kbps / 44.1kHz 标准 MP3）。
-2. **自动抽帧去重 & 裁边**，提取清晰完整的每一页 TAB 谱面与翻页时间轴。
+2. **智能抽页与动态滚动支持（v1.1.0 全场景兼容）**：
+   - **静态翻页谱**：自动去重并裁掉黑边，导出精确翻页时间轴。
+   - **半屏弹琴 + 半透明动态 GTP 叠谱**（B 站 / YouTube 常见 Cover 演示视频）：自动锁定 TAB 谱面区域、跳过片头/MV 间奏/片尾，并通过**多帧时序背景擦除**自动抹掉背后移动的手部、琴身与白色播放光标，只保留清晰谱面！
+   - **连续横向滚动谱**（Guitar Pro 横滚视图 / Soundslice / Songsterr）：通过 FFT 相位相关追踪水平滚动位移，每滚过约 72% 屏幕宽度自动截一条高清谱带（保留约 28% 重叠区防止小节切半）。
 3. **逐小节核对五线谱与 TAB 指法**，生成原生 `.gp5` 谱（保留推弦幅值、揉弦、三连音、滑音、击勾弦、倚音、鬼音与和弦标记，自动校验每小节时值满拍）。
 4. **基于音频瞬态测算真实录音 BPM 与每小节重拍落点**（自动修正谱面标示速度与真实录音速度的误差，并识别开头鼓声前奏）。
 5. **自动将原曲 MP3 内嵌进 Guitar Pro 8 `.gp` 文件并写入毫秒级 SyncPoints**，打开即显示底部音频波形轨道，直接降速循环练琴！
@@ -48,7 +51,7 @@ npx skills add Youka18/video-tab-to-guitar-pro
 
 ### 方式 B：手动下载 ZIP（不会用 Git 也能轻松装）
 
-1. 点击本页面右上角绿色按钮 **`Code` → `Download ZIP`**（或前往 [Releases 页面](https://github.com/Youka18/video-tab-to-guitar-pro/releases) 下载 `video-tab-to-guitar-pro-v1.0.0.zip`），解压得到 `video-tab-to-guitar-pro` 文件夹。
+1. 点击本页面右上角绿色按钮 **`Code` → `Download ZIP`**（或前往 [Releases 页面](https://github.com/Youka18/video-tab-to-guitar-pro/releases) 下载最新版 `video-tab-to-guitar-pro-v1.1.0.zip`），解压得到 `video-tab-to-guitar-pro` 文件夹。
 2. 把这个文件夹放到你所用 Agent 的 Skill 目录中：
 
 | AI Agent / 工具 | Skill 放置路径（macOS / Linux） | Skill 放置路径（Windows） |
@@ -105,7 +108,7 @@ video-tab-to-guitar-pro/
     ├── setup.sh                   # macOS / Linux 一键建环境脚本
     ├── setup.ps1                  # Windows PowerShell 一键建环境脚本
     ├── download_video_audio.py    # 跨平台下载视频 & 提取 44.1kHz MP3
-    ├── extract_tab_pages.py       # 抽帧去重、裁黑边 & 翻页时间轴提取
+    ├── extract_tab_pages.py       # 智能谱面提取（静态翻页 / 半透明叠谱去背景 / 连续横滚抽条）
     ├── gp5_helpers.py             # 原生 Guitar Pro 5 (.gp5) 构建与可弹奏性校验工具
     ├── analyze_audio_sync.py      # 44.1kHz 波形瞬态重拍分析与真实 BPM 测算
     └── embed_gp8_audio.py         # 向 GP8 (.gp) 无损注入 MP3 音轨与毫秒级 SyncPoints

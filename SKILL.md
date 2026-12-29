@@ -52,7 +52,7 @@ Run `scripts/download_video_audio.py`:
 
 ---
 
-## Step 2: Extract Distinct TAB Pages & Page-Switch Timestamps
+## Step 2: Extract Distinct TAB Pages / Scroll Strips
 
 Run `scripts/extract_tab_pages.py`:
 
@@ -62,14 +62,19 @@ Run `scripts/extract_tab_pages.py`:
   "<WORK_DIR>/tab_pages"
 ```
 
-What this produces:
-- Deduplicated, letterbox-cropped high-res PNGs (`tab_pages/page_01_t000s.png`, ...).
-- Exact `ffmpeg` scene-change timestamps (`pts_time`) showing when each page appears in the video (useful to cross-check audio bar alignment).
+What this handles automatically (**v1.1.0**):
+- **Auto TAB ROI & polarity detection**: Uses a thin-ridge horizontal staff-line detector to locate the exact 5-line staff + 6-line TAB band (croppping out guitarists in split-screen videos and black letterbox bars) and detect `dark_on_light` vs. `light_on_dark`. Pass `--tab-region y0,y1` (e.g. `0.55,1.0`) only if manual override is needed.
+- **Auto intro/interlude/outro skipping**: Skips non-TAB title cards, MV interludes, and end screens.
+- **3 video layouts supported automatically** (`--mode auto|page|scroll`):
+  1. **Static full-screen page-flip**: Deduplicates cleanly and prints exact `ffmpeg` scene-change timestamps.
+  2. **Split-screen / transparent live-video overlays (including half-screen block-jump GTP videos)**: Deduplicates strictly on TAB ink and applies **multi-frame temporal background erasure** (percentile compositing) to erase moving guitar hands and vertical playhead cursors! Pass `--invert-dark` if you prefer black-on-white output.
+  3. **Continuous horizontal scrolling (GTP scroll view / Soundslice / Songsterr)**: Tracks horizontal pixel shift via 1D FFT correlation and captures crisp native-res TAB strips every ~72% screen-width advance (`--scroll-advance 0.72`), keeping ~28% overlap so no bar is ever split across edges.
 
 ### Visual Inspection Rules
-1. Inspect **every** extracted page image at high resolution with your image-reading tool.
-2. For dense measures (32nd-note triplets, double-stops, grace notes, ties across barlines, multi-stage bends, ghost notes `(n)`), crop zoomed strips with Python/PIL and inspect them closely—never guess.
-3. **Check for an intro / count-in before Bar 1**:
+1. Inspect **every** extracted page/strip image at high resolution with your image-reading tool.
+2. **Deduplicate overlapping seam bars**: On block-jump or continuous-scroll videos, consecutive strips intentionally overlap by 1–2 bars at the left/right edges—match bar numbers (or musical motifs) across adjacent strips so each measure is transcribed exactly once.
+3. For dense measures (32nd-note triplets, double-stops, grace notes, ties across barlines, multi-stage bends, ghost notes `(n)`), crop zoomed strips with Python/PIL and inspect them closely—never guess.
+4. **Check for an intro / count-in before Bar 1**:
    - Inspect the first 10 seconds of audio energy (or listen to the intro if your agent supports audio input) and compare against Bar 1's first note / first page switch.
    - If the recording has a clean N-bar drum or band intro before Bar 1 drops on beat 1, prepend N rest measure(s) labeled `Intro (Drums)` with a right double barline (`hasDoubleBar=True`) so pressing Play in Guitar Pro 8 gives a natural studio count-in.
 
